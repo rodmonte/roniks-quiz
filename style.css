@@ -2041,3 +2041,11 @@ main{
   #quizScreen .question-actions #skipQuestionBtn,
   #quizScreen .question-actions #nextQuestionBtn{flex:1 1 0;min-width:0}
 }
+
+/* Dedicated navigation stays directly beneath the ad player, never below the team list. */
+#adRoundNavigation{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;padding:4px 8px;box-sizing:border-box}
+#adRoundNavigation #adSkipRoundBtn,#adRoundNavigation #adNextRoundBtn{min-height:48px;min-width:180px;margin:0}
+#adRoundNavigation #adNextRoundBtn.show{display:block}
+#adRoundNavigation #adSkipRoundBtn[hidden]{display:none!important}
+#quizScreen .question-actions{display:none!important}
+@media(max-width:600px){#adRoundNavigation{gap:8px}#adRoundNavigation #adSkipRoundBtn,#adRoundNavigation #adNextRoundBtn{flex:1 1 0;min-width:0}}
