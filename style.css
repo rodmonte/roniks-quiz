@@ -2003,3 +2003,10 @@ main{
   max-height:100vh;
   object-fit:contain;
 }
+
+#jinglePanel[hidden],#adPanel[hidden]{display:none!important}
+#adPanel{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;width:100%;min-width:0;box-sizing:border-box;padding:8px 0}
+#adVideoFrame{width:min(100%,760px);height:min(48vh,430px);min-height:180px;aspect-ratio:16/9;max-height:none;display:grid;place-items:center;overflow:hidden;background:#000}
+#adVideoFrame video{display:block;width:100%;height:100%;max-height:none;object-fit:contain;background:#000}
+.ad-video-status{margin:0;color:var(--muted,#a9a4bb);font-size:12px;min-height:18px}
+@media(max-height:760px){#adVideoFrame{height:min(40vh,340px);min-height:150px}}
