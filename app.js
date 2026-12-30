@@ -22,6 +22,7 @@ const state = {
   quizQuestions: [],
   currentIndex: 0,
   currentTeam: 0,
+  questionStartTeam: 0,
   selectedWrong: new Set(),
   answered: false,
   editingQuestionId: null,
@@ -302,6 +303,7 @@ function renderQuestion(preserveAttempts=false){
   if(!preserveAttempts){
     state.selectedWrong=new Set();
     state.failedTeams=new Set();
+    state.questionStartTeam=state.currentTeam;
   }
 
   state.answered=false;
@@ -559,7 +561,7 @@ function skipQuestion(){
   }
 
   state.currentIndex++;
-  state.currentTeam=(state.currentTeam+1)%state.teams.length;
+  state.currentTeam=(state.questionStartTeam+1)%state.teams.length;
   state.failedTeams=new Set();
   renderQuestion(false);
 }
@@ -588,7 +590,7 @@ function nextQuestion(){
   }
 
   state.currentIndex++;
-  state.currentTeam=(state.currentTeam+1)%state.teams.length;
+  state.currentTeam=(state.questionStartTeam+1)%state.teams.length;
   state.failedTeams=new Set();
   renderQuestion(false);
 }
