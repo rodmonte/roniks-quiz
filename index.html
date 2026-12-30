@@ -144,6 +144,18 @@
                 <div class="jingle-team-choices" id="jingleTeamChoices"></div>
                 <div class="jingle-answer" id="jingleAnswer" hidden></div>
               </div>
+              <div class="ad-panel" id="adPanel" hidden>
+                <div class="ad-prompt">MYSTERY ADVERTISEMENT</div>
+                <div class="ad-video-frame" id="adVideoFrame"><video id="adVideo" playsinline preload="metadata"></video></div>
+                <div class="ad-video-controls">
+                  <button class="ad-control-btn" id="adPlayPauseBtn" type="button">▶ PLAY</button>
+                  <button class="ad-control-btn" id="adReplayBtn" type="button">↻ REPLAY</button>
+                  <button class="ad-control-btn" id="adFullscreenBtn" type="button">⛶ FULLSCREEN</button>
+                </div>
+                <p class="jingle-host-hint">Each selected video becomes one round. Play the ad, let teams buzz in verbally, then award the point to the team that got it right.</p>
+                <div class="jingle-team-choices" id="adTeamChoices"></div>
+                <div class="jingle-answer" id="adAnswer" hidden></div>
+              </div>
               <div class="feedback" id="feedback" aria-live="polite"></div>
               <div class="steal-panel" id="stealPanel" hidden>
                 <div class="steal-kicker">PASS IT TO ANOTHER TEAM</div>
@@ -251,6 +263,7 @@
 
         <input type="file" id="importFile" accept=".json,application/json" hidden />
         <input type="file" id="jingleFileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden />
+        <input type="file" id="adFileInput" accept="video/*,.mp4,.mov,.m4v,.webm" multiple hidden />
       </section>
     </main>
 
