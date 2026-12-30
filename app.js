@@ -369,7 +369,7 @@ function awardAdPoint(teamIndex){
   $("adAnswer").hidden=false;$("adAnswer").textContent=`Correct answer: ${state.adFiles[state.currentIndex].name.replace(/\.[^.]+$/,"")}`;
   $("adTeamChoices").querySelectorAll("button").forEach((button,index)=>{button.disabled=true;if(index===teamIndex)button.classList.add("correct");});
   $("feedback").textContent=`${team.name} gets the point!`;$("turnTeam").textContent=team.name.toUpperCase();$("turnScore").textContent=`${team.score} POINTS`;
-  $("nextQuestionBtn").classList.add("show");$("skipQuestionBtn").hidden=true;$("progressBar").style.width=`${(state.currentIndex+1)/state.adFiles.length*100}%`;
+  $("nextQuestionBtn").classList.add("show");$("skipQuestionBtn").hidden=false;$("progressBar").style.width=`${(state.currentIndex+1)/state.adFiles.length*100}%`;
   renderScoreboard();playTone("correct");confettiBurst(55);
 }
 function nextAdQuestion(){if(!state.answered)return;if(state.currentIndex>=state.adFiles.length-1){stopAdVideo();state.roundType="quiz";state.currentCategory=null;state.adFiles=[];$("adPanel").hidden=true;showCategorySelection();return;}state.currentIndex++;renderAdQuestion();}
