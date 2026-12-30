@@ -967,7 +967,6 @@ function toggleFullscreen(){
 
 $("startQuizBtn").onclick=()=>{state.teamCount=2;$("teamCount").textContent="2";renderTeamInputs();renderQuestionCounts();showScreen("setupScreen");};
 $("questionBankBtn").onclick=()=>{renderBank();showScreen("questionBankScreen");};
-$("settingsBtn").onclick=()=>toast("Use the sound and fullscreen controls in the top-right. Questions are saved automatically in your browser.");
 $("homeBtn").onclick=goHome;
 $("beginShowBtn").onclick=beginQuiz;
 $("jingleFileInput").onchange=e=>{if(e.target.files.length)startJingleRound(e.target.files);e.target.value="";};
