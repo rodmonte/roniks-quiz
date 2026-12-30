@@ -345,10 +345,8 @@ function renderAdQuestion(){
   video.removeAttribute("src");
   video.load();
   video.src=state.currentVideoUrl;
-  $("adSeekBar").value="0";$("adCurrentTime").textContent="0:00";$("adDuration").textContent="0:00";
   video.preload="auto";
   video.load();
-  $("adPlayPauseBtn").textContent="▶ PLAY";
   $("adVideoStatus").textContent="Video ready. Press Play to start.";
   $("adTeamChoices").replaceChildren();state.teams.forEach((team,index)=>{const button=document.createElement("button");button.type="button";button.className="jingle-team-btn";button.textContent=team.name;button.addEventListener("click",()=>awardAdPoint(index));$("adTeamChoices").appendChild(button);});
   $("feedback").textContent="Play the video, let the teams buzz in verbally, then award the point to the team that got it right.";
@@ -971,33 +969,13 @@ $("homeBtn").onclick=goHome;
 $("beginShowBtn").onclick=beginQuiz;
 $("jingleFileInput").onchange=e=>{if(e.target.files.length)startJingleRound(e.target.files);e.target.value="";};
 $("adFileInput").onchange=e=>{if(e.target.files.length)startAdRound(e.target.files);e.target.value="";};
-$("adPlayPauseBtn").onclick=toggleAdPlayback;
-$("adReplayBtn").onclick=replayAdVideo;
-$("adFullscreenBtn").onclick=toggleAdFullscreen;
-$("adSeekBar").addEventListener("input",()=>{
- const video=$("adVideo");
- if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=(Number($("adSeekBar").value)/1000)*video.duration;
-});
-$("adVideo").addEventListener("timeupdate",()=>{
- const video=$("adVideo");
- if(Number.isFinite(video.duration)&&video.duration>0){
-  $("adSeekBar").value=String(Math.round(video.currentTime/video.duration*1000));
-  $("adCurrentTime").textContent=formatAdTime(video.currentTime);
-  $("adDuration").textContent=formatAdTime(video.duration);
- }
-});
-$("adVideo").addEventListener("loadedmetadata",()=>{
- $("adSeekBar").value="0";$("adCurrentTime").textContent="0:00";$("adDuration").textContent=formatAdTime($("adVideo").duration);
-});
 
 $("adSkipRoundBtn").onclick=skipQuestion;
 $("adNextRoundBtn").onclick=nextAdQuestion;
-$("adVideo").addEventListener("play",()=>{$("adPlayPauseBtn").textContent="Ⅱ PAUSE";});
-$("adVideo").addEventListener("pause",()=>{$("adPlayPauseBtn").textContent="▶ PLAY";});
-$("adVideo").addEventListener("play",()=>{$("adPlayPauseBtn").textContent="Ⅱ PAUSE";$("adVideoStatus").textContent="Playing";});
-$("adVideo").addEventListener("pause",()=>{$("adPlayPauseBtn").textContent="▶ PLAY";if(!$("adVideo").ended)$("adVideoStatus").textContent="Paused";});
+$("adVideo").addEventListener("play",()=>{$("adVideoStatus").textContent="Playing";});
+$("adVideo").addEventListener("pause",()=>{if(!$("adVideo").ended)$("adVideoStatus").textContent="Paused";});
 $("adVideo").addEventListener("loadedmetadata",()=>{$("adVideoStatus").textContent=`Ready · ${Math.round($("adVideo").duration||0)} seconds`;});
-$("adVideo").addEventListener("ended",()=>{$("adPlayPauseBtn").textContent="▶ PLAY";$("adVideoStatus").textContent="Video ended · Replay or award the point";});
+$("adVideo").addEventListener("ended",()=>{$("adVideoStatus").textContent="Video ended · Replay or award the point";});
 $("adVideo").addEventListener("error",()=>{const code=$("adVideo").error?.code;const message=code===4?"Unsupported MP4 codec. Convert to H.264 video + AAC audio.":`Video load error (code ${code||"unknown"}).`;$("adVideoStatus").textContent=message;toast(message);});
 window.addEventListener("pagehide",()=>{stopJingleAudio();stopAdVideo();});
 window.addEventListener("beforeunload",()=>{stopJingleAudio();stopAdVideo();});
