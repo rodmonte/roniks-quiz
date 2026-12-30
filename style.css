@@ -1957,3 +1957,7 @@ main{
     padding:12px 20px;
   }
 }
+
+
+/* Name That Jingle round */
+.jingle-panel{display:grid;justify-items:center;gap:16px;padding:24px 0 8px;text-align:center}.jingle-disc{width:94px;height:94px;border-radius:50%;display:grid;place-items:center;font-size:48px;color:#fff;background:radial-gradient(circle at center,#161329 0 17%,#8a5cf6 18% 22%,#17132b 23% 100%);box-shadow:0 0 38px #8a5cf655}.jingle-prompt{font-size:12px;letter-spacing:.2em;font-weight:700;color:var(--muted,#a9a4bb)}.jingle-panel audio{width:min(100%,420px)}.jingle-host-hint{max-width:520px;color:var(--muted,#a9a4bb);margin:0}.jingle-team-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;width:100%}.jingle-team-btn{border:1px solid #ffffff26;border-radius:14px;padding:15px 12px;background:#ffffff0b;color:inherit;font:inherit;font-weight:700;cursor:pointer;transition:.18s}.jingle-team-btn:hover:not(:disabled){border-color:#a78bfa;background:#8b5cf622;transform:translateY(-2px)}.jingle-team-btn.correct{border-color:#43e6a6;background:#43e6a622}.jingle-team-btn:disabled{cursor:default;opacity:.75}.jingle-answer{padding:12px 18px;border-radius:12px;background:#43e6a61c;color:#7ff0bd;font-weight:700}
