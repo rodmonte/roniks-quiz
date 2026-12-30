@@ -345,6 +345,7 @@ function renderAdQuestion(){
   video.removeAttribute("src");
   video.load();
   video.src=state.currentVideoUrl;
+  $("adSeekBar").value="0";$("adCurrentTime").textContent="0:00";$("adDuration").textContent="0:00";
   video.preload="auto";
   video.load();
   $("adPlayPauseBtn").textContent="▶ PLAY";
@@ -353,6 +354,7 @@ function renderAdQuestion(){
   $("feedback").textContent="Play the video, let the teams buzz in verbally, then award the point to the team that got it right.";
   $("turnTeam").textContent="OPEN BUZZER";$("turnScore").textContent="HOST SELECTS THE WINNER";$("skipQuestionBtn").hidden=false;$("nextQuestionBtn").classList.remove("show");renderScoreboard();
 }
+function formatAdTime(seconds){if(!Number.isFinite(seconds))return "0:00";const value=Math.max(0,Math.floor(seconds));return Math.floor(value/60)+":"+String(value%60).padStart(2,"0");}
 function toggleAdPlayback(){
   const video=$("adVideo");
   if(video.paused){
@@ -973,6 +975,22 @@ $("adFileInput").onchange=e=>{if(e.target.files.length)startAdRound(e.target.fil
 $("adPlayPauseBtn").onclick=toggleAdPlayback;
 $("adReplayBtn").onclick=replayAdVideo;
 $("adFullscreenBtn").onclick=toggleAdFullscreen;
+$("adSeekBar").addEventListener("input",()=>{
+ const video=$("adVideo");
+ if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=(Number($("adSeekBar").value)/1000)*video.duration;
+});
+$("adVideo").addEventListener("timeupdate",()=>{
+ const video=$("adVideo");
+ if(Number.isFinite(video.duration)&&video.duration>0){
+  $("adSeekBar").value=String(Math.round(video.currentTime/video.duration*1000));
+  $("adCurrentTime").textContent=formatAdTime(video.currentTime);
+  $("adDuration").textContent=formatAdTime(video.duration);
+ }
+});
+$("adVideo").addEventListener("loadedmetadata",()=>{
+ $("adSeekBar").value="0";$("adCurrentTime").textContent="0:00";$("adDuration").textContent=formatAdTime($("adVideo").duration);
+});
+
 $("adSkipRoundBtn").onclick=skipQuestion;
 $("adNextRoundBtn").onclick=nextAdQuestion;
 $("adVideo").addEventListener("play",()=>{$("adPlayPauseBtn").textContent="Ⅱ PAUSE";});
