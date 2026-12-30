@@ -65,7 +65,13 @@ function uid(){
 function shuffle(arr){
   return [...arr].sort(()=>Math.random()-.5);
 }
+function stopJingleAudio(){
+  const audio=$("jingleAudio");
+  if(audio){audio.pause();audio.currentTime=0;audio.removeAttribute("src");audio.load();}
+  if(state.currentAudioUrl){URL.revokeObjectURL(state.currentAudioUrl);state.currentAudioUrl=null;}
+}
 function showScreen(id){
+  if(id!=="quizScreen" && state.roundType==="jingle") stopJingleAudio();
   document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));
   const nextScreen=$(id);
   if(!nextScreen) return;
@@ -224,9 +230,9 @@ function showCategorySelection(){
   showScreen("categoryScreen");
 }
 function startJingleRound(files){
-  const clips=[...files].filter(file=>file.type.startsWith("audio/"));
+  const clips=[...files].filter(file=>file.type.startsWith("audio/") || /\\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(file.name));
   if(!clips.length){toast("Choose one or more audio files to start the jingle round.");return;}
-  if(state.currentAudioUrl) URL.revokeObjectURL(state.currentAudioUrl);
+  stopJingleAudio();
   state.roundType="jingle";
   state.jingleFiles=shuffle(clips);
   state.currentIndex=0;
@@ -241,10 +247,10 @@ function startJingleRound(files){
 function renderJingleQuestion(){
   hideToast();hideAnswerOverlay();closeStealModal();
   const file=state.jingleFiles[state.currentIndex];
-  if(state.currentAudioUrl) URL.revokeObjectURL(state.currentAudioUrl);
+  stopJingleAudio();
   state.currentAudioUrl=URL.createObjectURL(file);
   state.answered=false;state.jingleRevealed=false;
-  $("questionCounter").textContent=`NAME THAT JINGLE · ${state.currentIndex+1} / ${state.jingleFiles.length}`;
+  $("questionCounter").textContent=`NAME THAT JINGLE · ROUND ${state.currentIndex+1} OF ${state.jingleFiles.length}`;
   $("progressBar").style.width=`${state.currentIndex/Math.max(1,state.jingleFiles.length)*100}%`;
   $("questionCategory").textContent="AUDIO CHALLENGE";
   $("questionText").textContent="Listen carefully. Which brand does this jingle belong to?";
@@ -254,6 +260,7 @@ function renderJingleQuestion(){
   $("jingleAnswer").textContent="";
   $("jingleAudio").src=state.currentAudioUrl;
   $("jingleAudio").load();
+  $("jingleAudio").pause();
   $("jingleTeamChoices").replaceChildren();
   state.teams.forEach((team,index)=>{
     const button=document.createElement("button");
@@ -271,6 +278,7 @@ function renderJingleQuestion(){
 function awardJinglePoint(teamIndex){
   if(state.answered)return;
   state.answered=true;
+  $("jingleAudio").pause();
   const team=state.teams[teamIndex];
   team.score++;
   $("jingleAnswer").hidden=false;
@@ -287,8 +295,8 @@ function awardJinglePoint(teamIndex){
 function nextJingleQuestion(){
   if(!state.answered)return;
   if(state.currentIndex>=state.jingleFiles.length-1){
-    if(state.currentAudioUrl)URL.revokeObjectURL(state.currentAudioUrl);
-    state.currentAudioUrl=null;state.roundType="quiz";state.currentCategory=null;state.jingleFiles=[];
+    stopJingleAudio();
+    state.roundType="quiz";state.currentCategory=null;state.jingleFiles=[];
     showCategorySelection();return;
   }
   state.currentIndex++;renderJingleQuestion();
@@ -626,8 +634,8 @@ function selectAnswer(index,button){
 function skipQuestion(){
   if(state.roundType==="jingle"){
     if(state.currentIndex>=state.jingleFiles.length-1){
-      if(state.currentAudioUrl)URL.revokeObjectURL(state.currentAudioUrl);
-      state.currentAudioUrl=null;state.roundType="quiz";state.currentCategory=null;state.jingleFiles=[];showCategorySelection();
+      stopJingleAudio();
+      state.roundType="quiz";state.currentCategory=null;state.jingleFiles=[];showCategorySelection();
     }else{state.currentIndex++;renderJingleQuestion();}
     return;
   }
@@ -883,6 +891,8 @@ $("settingsBtn").onclick=()=>toast("Use the sound and fullscreen controls in the
 $("homeBtn").onclick=goHome;
 $("beginShowBtn").onclick=beginQuiz;
 $("jingleFileInput").onchange=e=>{if(e.target.files.length)startJingleRound(e.target.files);e.target.value="";};
+window.addEventListener("pagehide",stopJingleAudio);
+window.addEventListener("beforeunload",stopJingleAudio);
 $("nextQuestionBtn").onclick=nextQuestion;
 $("skipQuestionBtn").onclick=skipQuestion;
 $("quizExitBtn").onclick=goHome;
