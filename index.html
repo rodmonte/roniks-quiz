@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=guess-ad-fix-2" />
+  <link rel="stylesheet" href="style.css?v=guess-ad-nav-3" />
 </head>
 <body>
   <div class="app-shell">
@@ -151,6 +151,10 @@
                   <button class="ad-control-btn" id="adPlayPauseBtn" type="button">▶ PLAY</button>
                   <button class="ad-control-btn" id="adReplayBtn" type="button">↻ REPLAY</button>
                   <button class="ad-control-btn" id="adFullscreenBtn" type="button">⛶ FULLSCREEN</button>
+                </div>
+                <div class="ad-round-navigation" id="adRoundNavigation">
+                  <button class="skip-btn" id="adSkipRoundBtn" type="button">SKIP QUESTION</button>
+                  <button class="next-btn" id="adNextRoundBtn" type="button">NEXT QUESTION →</button>
                 </div>
                 <p class="jingle-host-hint">Each selected video becomes one round. Play the ad, let teams buzz in verbally, then award the point to the team that got it right.</p>
                 <p class="ad-video-status" id="adVideoStatus" aria-live="polite">Video ready. Press Play to start.</p>
@@ -312,6 +316,6 @@
     <div class="toast" id="toast" aria-live="polite"></div>
   </div>
 
-  <script src="app.js?v=guess-ad-fix-2"></script>
+  <script src="app.js?v=guess-ad-nav-3"></script>
 </body>
 </html>
