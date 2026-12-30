@@ -338,6 +338,8 @@ function renderAdQuestion(){
   $("adPanel").style.display="grid";
   $("adAnswer").hidden=true;
   $("adAnswer").textContent="";
+  $("adNextRoundBtn").classList.remove("show");
+  $("adSkipRoundBtn").hidden=false;
   const video=$("adVideo");
   video.pause();
   video.removeAttribute("src");
@@ -369,7 +371,7 @@ function awardAdPoint(teamIndex){
   $("adAnswer").hidden=false;$("adAnswer").textContent=`Correct answer: ${state.adFiles[state.currentIndex].name.replace(/\.[^.]+$/,"")}`;
   $("adTeamChoices").querySelectorAll("button").forEach((button,index)=>{button.disabled=true;if(index===teamIndex)button.classList.add("correct");});
   $("feedback").textContent=`${team.name} gets the point!`;$("turnTeam").textContent=team.name.toUpperCase();$("turnScore").textContent=`${team.score} POINTS`;
-  $("nextQuestionBtn").classList.add("show");$("skipQuestionBtn").hidden=false;$("progressBar").style.width=`${(state.currentIndex+1)/state.adFiles.length*100}%`;
+  $("nextQuestionBtn").classList.add("show");$("skipQuestionBtn").hidden=false;$("adNextRoundBtn").classList.add("show");$("adSkipRoundBtn").hidden=false;$("progressBar").style.width=`${(state.currentIndex+1)/state.adFiles.length*100}%`;
   renderScoreboard();playTone("correct");confettiBurst(55);
 }
 function nextAdQuestion(){if(!state.answered)return;if(state.currentIndex>=state.adFiles.length-1){stopAdVideo();state.roundType="quiz";state.currentCategory=null;state.adFiles=[];$("adPanel").hidden=true;showCategorySelection();return;}state.currentIndex++;renderAdQuestion();}
@@ -970,6 +972,8 @@ $("adFileInput").onchange=e=>{if(e.target.files.length)startAdRound(e.target.fil
 $("adPlayPauseBtn").onclick=toggleAdPlayback;
 $("adReplayBtn").onclick=replayAdVideo;
 $("adFullscreenBtn").onclick=toggleAdFullscreen;
+$("adSkipRoundBtn").onclick=skipQuestion;
+$("adNextRoundBtn").onclick=nextAdQuestion;
 $("adVideo").addEventListener("play",()=>{$("adPlayPauseBtn").textContent="Ⅱ PAUSE";});
 $("adVideo").addEventListener("pause",()=>{$("adPlayPauseBtn").textContent="▶ PLAY";});
 $("adVideo").addEventListener("play",()=>{$("adPlayPauseBtn").textContent="Ⅱ PAUSE";$("adVideoStatus").textContent="Playing";});
