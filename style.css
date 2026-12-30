@@ -2065,3 +2065,19 @@ main{
 #adPanel .ad-video-status{font-size:11px!important;min-height:14px!important}
 @media(max-width:760px){#adTeamChoices{grid-template-columns:repeat(2,minmax(0,1fr))!important}#adRoundNavigation{gap:8px!important}#adRoundNavigation button{flex:1 1 0!important;min-width:0!important;padding:10px 8px!important}}
 @media(max-height:760px){#adVideoFrame{height:min(28vh,230px)!important;min-height:120px!important}#adPanel{gap:6px!important}#adPanel .jingle-host-hint{display:none!important}}
+
+
+/* Compact Guess the Ad layout: video, winner selection and navigation all in view. */
+#adPanel{gap:6px!important;padding:2px 0 4px!important}
+#adVideoFrame{height:min(24vh,210px)!important;min-height:130px!important;max-height:210px!important}
+#adVideoFrame video{max-height:210px!important}
+#adPanel .jingle-host-hint,#adPanel .ad-video-status{display:none!important}
+#adPanel .ad-video-controls{gap:7px!important}
+#adPanel .ad-control-btn{min-height:38px!important;padding:7px 12px!important}
+#adTeamChoices{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;width:100%!important;margin:2px 0!important}
+#adTeamChoices .jingle-team-btn{min-height:42px!important;padding:8px 5px!important;font-size:12px!important;white-space:normal!important}
+#adRoundNavigation{position:relative!important;bottom:auto!important;padding:5px 4px!important;margin:0!important;background:transparent!important;backdrop-filter:none!important}
+#adRoundNavigation button{min-height:44px!important}
+#adAnswer{margin-top:2px!important}
+@media(max-width:760px){#adTeamChoices{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-height:800px){#adVideoFrame{height:min(20vh,170px)!important;min-height:110px!important;max-height:170px!important}#adVideoFrame video{max-height:170px!important}}
