@@ -136,6 +136,14 @@
               <div class="question-kicker" id="questionCategory">GENERAL KNOWLEDGE</div>
               <h2 id="questionText">Question</h2>
               <div class="answers-grid" id="answersGrid"></div>
+              <div class="jingle-panel" id="jinglePanel" hidden>
+                <div class="jingle-disc">♫</div>
+                <div class="jingle-prompt">MYSTERY BRAND JINGLE</div>
+                <audio id="jingleAudio" controls preload="metadata"></audio>
+                <p class="jingle-host-hint">Play the clip. Teams buzz in verbally. Select the team that answered correctly.</p>
+                <div class="jingle-team-choices" id="jingleTeamChoices"></div>
+                <div class="jingle-answer" id="jingleAnswer" hidden></div>
+              </div>
               <div class="feedback" id="feedback" aria-live="polite"></div>
               <div class="steal-panel" id="stealPanel" hidden>
                 <div class="steal-kicker">PASS IT TO ANOTHER TEAM</div>
@@ -242,6 +250,7 @@
         </div>
 
         <input type="file" id="importFile" accept=".json,application/json" hidden />
+        <input type="file" id="jingleFileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden />
       </section>
     </main>
 
