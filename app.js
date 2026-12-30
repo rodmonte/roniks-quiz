@@ -945,6 +945,9 @@ $("adFileInput").onchange=e=>{if(e.target.files.length)startAdRound(e.target.fil
 $("adPlayPauseBtn").onclick=toggleAdPlayback;
 $("adReplayBtn").onclick=replayAdVideo;
 $("adFullscreenBtn").onclick=toggleAdFullscreen;
+$("adVideo").addEventListener("play",()=>{$("adPlayPauseBtn").textContent="Ⅱ PAUSE";});
+$("adVideo").addEventListener("pause",()=>{$("adPlayPauseBtn").textContent="▶ PLAY";});
+$("adVideo").addEventListener("error",()=>{const code=$("adVideo").error?.code;toast(code===4?"Unsupported video format or codec. Try MP4 (H.264 video + AAC audio) or WebM.":"The video could not be loaded. Check the file and try again.");});
 window.addEventListener("pagehide",()=>{stopJingleAudio();stopAdVideo();});
 window.addEventListener("beforeunload",()=>{stopJingleAudio();stopAdVideo();});
 $("nextQuestionBtn").onclick=nextQuestion;
