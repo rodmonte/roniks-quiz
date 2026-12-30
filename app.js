@@ -348,7 +348,7 @@ function renderAdQuestion(){
   video.preload="auto";
   video.load();
   $("adVideoStatus").textContent="Video ready. Press Play to start.";
-  $("adTeamChoices").replaceChildren();state.teams.forEach((team,index)=>{const button=document.createElement("button");button.type="button";button.className="jingle-team-btn";button.textContent=team.name;button.addEventListener("click",()=>awardAdPoint(index));$("adTeamChoices").appendChild(button);});
+  $("adTeamChoices").replaceChildren();state.teams.forEach((team,index)=>{const button=document.createElement("button");button.type="button";button.className="jingle-team-btn";button.textContent=team.name;button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();awardAdPoint(index);});$("adTeamChoices").appendChild(button);});
   $("feedback").textContent="Play the video, let the teams buzz in verbally, then award the point to the team that got it right.";
   $("turnTeam").textContent="OPEN BUZZER";$("turnScore").textContent="HOST SELECTS THE WINNER";$("skipQuestionBtn").hidden=false;$("nextQuestionBtn").classList.remove("show");renderScoreboard();
 }
@@ -897,8 +897,11 @@ function resetQuestions(){
   toast("Question bank reset");
 }
 function setupTeamControls(){
-  $("teamMinus").onclick=()=>{if(state.teamCount>2){state.teamCount--; $("teamCount").textContent=state.teamCount; renderTeamInputs();}};
-  $("teamPlus").onclick=()=>{if(state.teamCount<6){state.teamCount++; $("teamCount").textContent=state.teamCount; renderTeamInputs();}};
+  const minus=$("teamMinus"),plus=$("teamPlus");
+  minus.type="button";plus.type="button";
+  minus.onclick=event=>{event.preventDefault();if(state.teamCount>2){state.teamCount--; $("teamCount").textContent=String(state.teamCount);renderTeamInputs();}};
+  plus.onclick=event=>{event.preventDefault();if(state.teamCount<6){state.teamCount++; $("teamCount").textContent=String(state.teamCount);renderTeamInputs();}};
+  minus.disabled=false;plus.disabled=false;
 }
 function goHome(){
   if((state.screen==="quizScreen"||state.screen==="categoryScreen") && !confirm("Exit the current quiz? Your current game will be lost.")) return;
