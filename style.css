@@ -2145,3 +2145,70 @@ main{
     min-height:64px!important;height:64px!important;border-radius:18px!important;padding:0 12px!important;font-size:12px!important;
   }
 }
+
+
+/* Guess the Ad: use the native video controls only. */
+#adPanel>.ad-video-controls,
+#adPanel>.ad-seek-row{display:none!important}
+
+/* Let the quiz card occupy the available viewport instead of leaving a dead band below it. */
+#quizScreen.active{
+  min-height:calc(100dvh - 74px)!important;
+  height:calc(100dvh - 74px)!important;
+  max-height:none!important;
+  padding-top:22px!important;
+  padding-bottom:18px!important;
+  box-sizing:border-box!important;
+}
+#quizScreen .quiz-layout{
+  min-height:calc(100dvh - 220px)!important;
+  align-items:stretch!important;
+}
+#quizScreen .question-card{
+  min-height:calc(100dvh - 245px)!important;
+  box-sizing:border-box!important;
+}
+#adPanel{align-content:start!important;gap:12px!important}
+#adVideoFrame{height:min(52vh,520px)!important;min-height:240px!important;max-height:520px!important}
+#adVideoFrame video{height:100%!important;max-height:100%!important}
+
+/* Skip/Next use a balanced two-column footer matching the team-control geometry. */
+#adRoundNavigation{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;
+  width:100%!important;
+  padding:4px 0!important;
+  margin:2px 0!important;
+  background:transparent!important;
+  position:relative!important;
+  bottom:auto!important;
+  backdrop-filter:none!important;
+}
+#adRoundNavigation button{
+  grid-column:span 2!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:46px!important;
+  min-height:46px!important;
+  flex:initial!important;
+  margin:0!important;
+  padding:0 16px!important;
+  border-radius:12px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font-size:12px!important;
+  letter-spacing:.07em!important;
+  line-height:1!important;
+  box-sizing:border-box!important;
+}
+#adRoundNavigation #adNextRoundBtn:not(.show){display:none!important}
+@media(max-width:760px){
+  #quizScreen.active{height:auto!important;min-height:calc(100dvh - 74px)!important}
+  #quizScreen .quiz-layout,#quizScreen .question-card{min-height:0!important}
+  #adVideoFrame{height:min(42vh,360px)!important;min-height:180px!important}
+  #adRoundNavigation{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #adRoundNavigation button{grid-column:span 1!important}
+}
