@@ -2097,3 +2097,51 @@ main{
 .ad-seek-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #c084fc;box-shadow:0 0 8px #a855f7}
 .ad-seek-row input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #c084fc;box-shadow:0 0 8px #a855f7}
 @media(max-width:600px){#adRoundNavigation button{flex:1 1 0!important;width:auto!important;font-size:10px!important;padding:8px 5px!important}.ad-seek-row{gap:6px}}
+
+
+/* Match Skip Question and Next Question geometry in the standard quiz footer. */
+#quizScreen .question-actions{
+  display:flex;
+  align-items:stretch;
+  justify-content:center;
+  gap:14px;
+}
+#quizScreen .question-actions > #skipQuestionBtn,
+#quizScreen .question-actions > #nextQuestionBtn{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:min(100%,440px)!important;
+  min-width:0!important;
+  min-height:94px!important;
+  height:94px!important;
+  flex:1 1 0!important;
+  margin:0!important;
+  padding:0 24px!important;
+  border-radius:28px!important;
+  font-size:clamp(13px,1.35vw,17px)!important;
+  line-height:1.15!important;
+  font-weight:800!important;
+  letter-spacing:.09em!important;
+  text-align:center!important;
+}
+#quizScreen .question-actions > #skipQuestionBtn{
+  border:2px solid rgba(255,255,255,.12)!important;
+  background:rgba(255,255,255,.035)!important;
+  color:#aeb6c8!important;
+  box-shadow:none!important;
+}
+#quizScreen .question-actions > #nextQuestionBtn{
+  background:linear-gradient(110deg,#42dfaa,#86efc7)!important;
+  color:#06251b!important;
+  border:0!important;
+  box-shadow:0 12px 32px rgba(67,230,166,.16)!important;
+}
+@media(max-width:760px){
+  #quizScreen .question-actions{gap:10px}
+  #quizScreen .question-actions > #skipQuestionBtn,
+  #quizScreen .question-actions > #nextQuestionBtn{
+    min-height:64px!important;height:64px!important;border-radius:18px!important;padding:0 12px!important;font-size:12px!important;
+  }
+}
