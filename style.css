@@ -2010,3 +2010,34 @@ main{
 #adVideoFrame video{display:block;width:100%;height:100%;max-height:none;object-fit:contain;background:#000}
 .ad-video-status{margin:0;color:var(--muted,#a9a4bb);font-size:12px;min-height:18px}
 @media(max-height:760px){#adVideoFrame{height:min(40vh,340px);min-height:150px}}
+
+
+/* Keep Guess the Ad navigation visible while the video card is tall. */
+#quizScreen .question-actions{
+  position:sticky;
+  bottom:0;
+  z-index:25;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  box-sizing:border-box;
+  padding:14px 12px max(14px,env(safe-area-inset-bottom));
+  margin:12px 0 0;
+  background:linear-gradient(180deg,rgba(15,17,28,0),rgba(15,17,28,.96) 24%);
+  backdrop-filter:blur(10px);
+}
+#quizScreen .question-actions #skipQuestionBtn,
+#quizScreen .question-actions #nextQuestionBtn{
+  min-height:48px;
+  flex:0 1 220px;
+  margin:0;
+}
+#quizScreen .question-actions #nextQuestionBtn.show{display:block}
+#quizScreen .question-actions #skipQuestionBtn[hidden]{display:none!important}
+@media(max-width:600px){
+  #quizScreen .question-actions{gap:8px;padding:12px 8px max(12px,env(safe-area-inset-bottom))}
+  #quizScreen .question-actions #skipQuestionBtn,
+  #quizScreen .question-actions #nextQuestionBtn{flex:1 1 0;min-width:0}
+}
