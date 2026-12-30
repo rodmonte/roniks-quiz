@@ -352,7 +352,7 @@ function showAnswerOverlay(type,message,primaryLabel,primaryAction,secondaryLabe
   overlay.classList.add(type);
 
   $("answerOverlayIcon").textContent=type==="correct"?"✓":"×";
-  $("answerOverlayLabel").textContent=type==="correct"?"CORRECT!":"You fucked Up !";
+  $("answerOverlayLabel").textContent=type==="correct"?"CORRECT!":"Incorrect";
   $("answerOverlayMessage").textContent=message;
 
   const primary=$("answerOverlayAction");
