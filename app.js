@@ -331,13 +331,37 @@ function renderAdQuestion(){
   $("questionCounter").textContent=`GUESS THE AD · ROUND ${state.currentIndex+1} OF ${state.adFiles.length}`;
   $("progressBar").style.width=`${state.currentIndex/Math.max(1,state.adFiles.length)*100}%`;
   $("questionCategory").textContent="VIDEO CHALLENGE";$("questionText").textContent="Watch the ad carefully. Which brand is it for?";
-  $("answersGrid").hidden=true;$("jinglePanel").hidden=true;$("adPanel").hidden=false;$("adAnswer").hidden=true;$("adAnswer").textContent="";
-  const video=$("adVideo");video.src=state.currentVideoUrl;video.load();video.pause();$("adPlayPauseBtn").textContent="▶ PLAY";
+  $("answersGrid").hidden=true;
+  $("jinglePanel").hidden=true;
+  $("jinglePanel").style.display="none";
+  $("adPanel").hidden=false;
+  $("adPanel").style.display="grid";
+  $("adAnswer").hidden=true;
+  $("adAnswer").textContent="";
+  const video=$("adVideo");
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  video.src=state.currentVideoUrl;
+  video.preload="auto";
+  video.load();
+  $("adPlayPauseBtn").textContent="▶ PLAY";
+  $("adVideoStatus").textContent="Video ready. Press Play to start.";
   $("adTeamChoices").replaceChildren();state.teams.forEach((team,index)=>{const button=document.createElement("button");button.type="button";button.className="jingle-team-btn";button.textContent=team.name;button.addEventListener("click",()=>awardAdPoint(index));$("adTeamChoices").appendChild(button);});
   $("feedback").textContent="Play the video, let the teams buzz in verbally, then award the point to the team that got it right.";
   $("turnTeam").textContent="OPEN BUZZER";$("turnScore").textContent="HOST SELECTS THE WINNER";$("skipQuestionBtn").hidden=false;$("nextQuestionBtn").classList.remove("show");renderScoreboard();
 }
-function toggleAdPlayback(){const video=$("adVideo");if(video.paused){video.play().catch(()=>toast("This video could not be played in the browser."));}else video.pause();}
+function toggleAdPlayback(){
+  const video=$("adVideo");
+  if(video.paused){
+    $("adVideoStatus").textContent="Starting video…";
+    const attempt=video.play();
+    if(attempt&&typeof attempt.catch==="function")attempt.catch(error=>{
+      $("adVideoStatus").textContent="Playback failed: "+(error.name||"browser error")+". This MP4 may use an unsupported codec.";
+      toast("Video playback failed. Check the codec or try H.264 MP4.");
+    });
+  }else video.pause();
+}
 function replayAdVideo(){const video=$("adVideo");video.currentTime=0;video.play().catch(()=>toast("This video could not be replayed."));}
 function toggleAdFullscreen(){const wrap=$("adVideoFrame");if(document.fullscreenElement){document.exitFullscreen?.();}else if(wrap.requestFullscreen){wrap.requestFullscreen().catch(()=>toast("Fullscreen is not available for this video."));}else if($("adVideo").webkitEnterFullscreen){$("adVideo").webkitEnterFullscreen();}}
 function awardAdPoint(teamIndex){
@@ -716,6 +740,7 @@ function skipQuestion(){
 }
 
 function nextQuestion(){
+  if(state.roundType==="ad"){nextAdQuestion();return;}
   if(state.roundType==="jingle"){nextJingleQuestion();return;}
   if(!state.answered) return;
 
