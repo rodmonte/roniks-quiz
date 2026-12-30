@@ -34,7 +34,10 @@ const state = {
   roundType: "quiz",
   jingleFiles: [],
   currentAudioUrl: null,
-  jingleRevealed: false
+  jingleRevealed: false,
+  adFiles: [],
+  currentVideoUrl: null,
+  adRevealed: false
 };
 
 const $ = id => document.getElementById(id);
@@ -70,8 +73,14 @@ function stopJingleAudio(){
   if(audio){audio.pause();audio.currentTime=0;audio.removeAttribute("src");audio.load();}
   if(state.currentAudioUrl){URL.revokeObjectURL(state.currentAudioUrl);state.currentAudioUrl=null;}
 }
+function stopAdVideo(){
+  const video=$("adVideo");
+  if(video){video.pause();video.currentTime=0;video.removeAttribute("src");video.load();}
+  if(state.currentVideoUrl){URL.revokeObjectURL(state.currentVideoUrl);state.currentVideoUrl=null;}
+}
 function showScreen(id){
   if(id!=="quizScreen" && state.roundType==="jingle") stopJingleAudio();
+  if(id!=="quizScreen" && state.roundType==="ad") stopAdVideo();
   document.querySelectorAll(".screen").forEach(screen=>screen.classList.remove("active"));
   const nextScreen=$(id);
   if(!nextScreen) return;
@@ -222,6 +231,13 @@ function showCategorySelection(){
   jingleCard.addEventListener("click",()=>$("jingleFileInput").click());
   grid.appendChild(jingleCard);
 
+  const adCard=document.createElement("button");
+  adCard.type="button";
+  adCard.className="category-card ad-category-card";
+  adCard.innerHTML="<span class=\"category-icon\">📺</span><span class=\"category-name\">Guess the Ad</span><span class=\"category-meta\">Video round · Host awards the point</span><span class=\"category-arrow\">→</span>";
+  adCard.addEventListener("click",()=>$("adFileInput").click());
+  grid.appendChild(adCard);
+
   const completed=state.completedCategories.size;
   $("categoryProgress").textContent=completed
     ? `${completed} ${completed===1?"category":"categories"} completed · ${categories.length} remaining`
@@ -301,6 +317,37 @@ function nextJingleQuestion(){
   }
   state.currentIndex++;renderJingleQuestion();
 }
+function startAdRound(files){
+  const clips=[...files].filter(file=>file.type.startsWith("video/") || /\.(mp4|mov|m4v|webm|ogv)$/i.test(file.name));
+  if(!clips.length){toast("Choose one or more video files to start Guess the Ad.");return;}
+  stopAdVideo();state.roundType="ad";state.adFiles=shuffle(clips);state.currentIndex=0;state.currentCategory="Guess the Ad";
+  state.quizQuestions=state.adFiles.map(file=>({question:file.name.replace(/\.[^.]+$/,""),options:[],correctAnswer:0}));
+  state.answered=false;state.currentTeam=0;playTone("start");showScreen("quizScreen");renderAdQuestion();
+}
+function renderAdQuestion(){
+  hideToast();hideAnswerOverlay();closeStealModal();const file=state.adFiles[state.currentIndex];stopAdVideo();
+  state.currentVideoUrl=URL.createObjectURL(file);state.answered=false;state.adRevealed=false;
+  $("questionCounter").textContent=`GUESS THE AD · ROUND ${state.currentIndex+1} OF ${state.adFiles.length}`;
+  $("progressBar").style.width=`${state.currentIndex/Math.max(1,state.adFiles.length)*100}%`;
+  $("questionCategory").textContent="VIDEO CHALLENGE";$("questionText").textContent="Watch the ad carefully. Which brand is it for?";
+  $("answersGrid").hidden=true;$("jinglePanel").hidden=true;$("adPanel").hidden=false;$("adAnswer").hidden=true;$("adAnswer").textContent="";
+  const video=$("adVideo");video.src=state.currentVideoUrl;video.load();video.pause();$("adPlayPauseBtn").textContent="▶ PLAY";
+  $("adTeamChoices").replaceChildren();state.teams.forEach((team,index)=>{const button=document.createElement("button");button.type="button";button.className="jingle-team-btn";button.textContent=team.name;button.addEventListener("click",()=>awardAdPoint(index));$("adTeamChoices").appendChild(button);});
+  $("feedback").textContent="Play the video, let the teams buzz in verbally, then award the point to the team that got it right.";
+  $("turnTeam").textContent="OPEN BUZZER";$("turnScore").textContent="HOST SELECTS THE WINNER";$("skipQuestionBtn").hidden=false;$("nextQuestionBtn").classList.remove("show");renderScoreboard();
+}
+function toggleAdPlayback(){const video=$("adVideo");if(video.paused){video.play().catch(()=>toast("This video could not be played in the browser."));}else video.pause();}
+function replayAdVideo(){const video=$("adVideo");video.currentTime=0;video.play().catch(()=>toast("This video could not be replayed."));}
+function toggleAdFullscreen(){const wrap=$("adVideoFrame");if(document.fullscreenElement){document.exitFullscreen?.();}else if(wrap.requestFullscreen){wrap.requestFullscreen().catch(()=>toast("Fullscreen is not available for this video."));}else if($("adVideo").webkitEnterFullscreen){$("adVideo").webkitEnterFullscreen();}}
+function awardAdPoint(teamIndex){
+  if(state.answered)return;state.answered=true;$("adVideo").pause();const team=state.teams[teamIndex];team.score++;
+  $("adAnswer").hidden=false;$("adAnswer").textContent=`Correct answer: ${state.adFiles[state.currentIndex].name.replace(/\.[^.]+$/,"")}`;
+  $("adTeamChoices").querySelectorAll("button").forEach((button,index)=>{button.disabled=true;if(index===teamIndex)button.classList.add("correct");});
+  $("feedback").textContent=`${team.name} gets the point!`;$("turnTeam").textContent=team.name.toUpperCase();$("turnScore").textContent=`${team.score} POINTS`;
+  $("nextQuestionBtn").classList.add("show");$("skipQuestionBtn").hidden=true;$("progressBar").style.width=`${(state.currentIndex+1)/state.adFiles.length*100}%`;
+  renderScoreboard();playTone("correct");confettiBurst(55);
+}
+function nextAdQuestion(){if(!state.answered)return;if(state.currentIndex>=state.adFiles.length-1){stopAdVideo();state.roundType="quiz";state.currentCategory=null;state.adFiles=[];$("adPanel").hidden=true;showCategorySelection();return;}state.currentIndex++;renderAdQuestion();}
 function startCategoryRound(category){
   const pool=state.categoryPool[category]||[];
   if(!pool.length){
@@ -632,6 +679,7 @@ function selectAnswer(index,button){
   );
 }
 function skipQuestion(){
+  if(state.roundType==="ad"){if(state.currentIndex>=state.adFiles.length-1){stopAdVideo();state.roundType="quiz";state.currentCategory=null;state.adFiles=[];$("adPanel").hidden=true;showCategorySelection();}else{state.currentIndex++;renderAdQuestion();}return;}
   if(state.roundType==="jingle"){
     if(state.currentIndex>=state.jingleFiles.length-1){
       stopJingleAudio();
@@ -891,8 +939,12 @@ $("settingsBtn").onclick=()=>toast("Use the sound and fullscreen controls in the
 $("homeBtn").onclick=goHome;
 $("beginShowBtn").onclick=beginQuiz;
 $("jingleFileInput").onchange=e=>{if(e.target.files.length)startJingleRound(e.target.files);e.target.value="";};
-window.addEventListener("pagehide",stopJingleAudio);
-window.addEventListener("beforeunload",stopJingleAudio);
+$("adFileInput").onchange=e=>{if(e.target.files.length)startAdRound(e.target.files);e.target.value="";};
+$("adPlayPauseBtn").onclick=toggleAdPlayback;
+$("adReplayBtn").onclick=replayAdVideo;
+$("adFullscreenBtn").onclick=toggleAdFullscreen;
+window.addEventListener("pagehide",()=>{stopJingleAudio();stopAdVideo();});
+window.addEventListener("beforeunload",()=>{stopJingleAudio();stopAdVideo();});
 $("nextQuestionBtn").onclick=nextQuestion;
 $("skipQuestionBtn").onclick=skipQuestion;
 $("quizExitBtn").onclick=goHome;
