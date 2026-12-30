@@ -2250,3 +2250,39 @@ main{
   justify-content:center!important;
   text-align:center!important;
 }
+
+
+/* Interaction reliability: team setup and Guess the Ad winner buttons. */
+#teamMinus,#teamPlus{
+  position:relative;
+  z-index:5;
+  display:inline-grid;
+  place-items:center;
+  cursor:pointer;
+  pointer-events:auto;
+  touch-action:manipulation;
+}
+#teamMinus:disabled,#teamPlus:disabled{opacity:.55;cursor:not-allowed}
+#adTeamChoices{
+  position:relative!important;
+  z-index:40!important;
+  display:grid!important;
+  width:100%!important;
+  pointer-events:auto!important;
+  isolation:isolate;
+}
+#adTeamChoices .jingle-team-btn{
+  position:relative!important;
+  z-index:41!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:48px!important;
+  cursor:pointer!important;
+  pointer-events:auto!important;
+  touch-action:manipulation;
+}
+#adTeamChoices .jingle-team-btn:disabled{
+  cursor:default!important;
+  pointer-events:none!important;
+}
