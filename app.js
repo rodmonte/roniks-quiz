@@ -30,7 +30,11 @@ const state = {
   categoryPool: {},
   completedCategories: new Set(),
   currentCategory: null,
-  failedTeams: new Set()
+  failedTeams: new Set(),
+  roundType: "quiz",
+  jingleFiles: [],
+  currentAudioUrl: null,
+  jingleRevealed: false
 };
 
 const $ = id => document.getElementById(id);
@@ -205,12 +209,89 @@ function showCategorySelection(){
     grid.appendChild(card);
   });
 
+  const jingleCard=document.createElement("button");
+  jingleCard.type="button";
+  jingleCard.className="category-card jingle-category-card";
+  jingleCard.innerHTML='<span class="category-icon">🎵</span><span class="category-name">Name That Jingle</span><span class="category-meta">Audio round · Host awards the point</span><span class="category-arrow">→</span>';
+  jingleCard.addEventListener("click",()=>$("jingleFileInput").click());
+  grid.appendChild(jingleCard);
+
   const completed=state.completedCategories.size;
   $("categoryProgress").textContent=completed
     ? `${completed} ${completed===1?"category":"categories"} completed · ${categories.length} remaining`
     : `${categories.length} ${categories.length===1?"category":"categories"} available`;
 
   showScreen("categoryScreen");
+}
+function startJingleRound(files){
+  const clips=[...files].filter(file=>file.type.startsWith("audio/"));
+  if(!clips.length){toast("Choose one or more audio files to start the jingle round.");return;}
+  if(state.currentAudioUrl) URL.revokeObjectURL(state.currentAudioUrl);
+  state.roundType="jingle";
+  state.jingleFiles=shuffle(clips);
+  state.currentIndex=0;
+  state.currentCategory="Name That Jingle";
+  state.quizQuestions=state.jingleFiles.map(file=>({question:file.name.replace(/\\.[^.]+$/,""),options:[],correctAnswer:0}));
+  state.answered=false;
+  state.currentTeam=0;
+  playTone("start");
+  showScreen("quizScreen");
+  renderJingleQuestion();
+}
+function renderJingleQuestion(){
+  hideToast();hideAnswerOverlay();closeStealModal();
+  const file=state.jingleFiles[state.currentIndex];
+  if(state.currentAudioUrl) URL.revokeObjectURL(state.currentAudioUrl);
+  state.currentAudioUrl=URL.createObjectURL(file);
+  state.answered=false;state.jingleRevealed=false;
+  $("questionCounter").textContent=`NAME THAT JINGLE · ${state.currentIndex+1} / ${state.jingleFiles.length}`;
+  $("progressBar").style.width=`${state.currentIndex/Math.max(1,state.jingleFiles.length)*100}%`;
+  $("questionCategory").textContent="AUDIO CHALLENGE";
+  $("questionText").textContent="Listen carefully. Which brand does this jingle belong to?";
+  $("answersGrid").hidden=true;
+  $("jinglePanel").hidden=false;
+  $("jingleAnswer").hidden=true;
+  $("jingleAnswer").textContent="";
+  $("jingleAudio").src=state.currentAudioUrl;
+  $("jingleAudio").load();
+  $("jingleTeamChoices").replaceChildren();
+  state.teams.forEach((team,index)=>{
+    const button=document.createElement("button");
+    button.type="button";button.className="jingle-team-btn";button.textContent=team.name;
+    button.addEventListener("click",()=>awardJinglePoint(index));
+    $("jingleTeamChoices").appendChild(button);
+  });
+  $("feedback").textContent="Play the clip, let the teams buzz in verbally, then award the point to the team that got it right.";
+  $("turnTeam").textContent="OPEN BUZZER";
+  $("turnScore").textContent="HOST SELECTS THE WINNER";
+  $("skipQuestionBtn").hidden=false;
+  $("nextQuestionBtn").classList.remove("show");
+  renderScoreboard();
+}
+function awardJinglePoint(teamIndex){
+  if(state.answered)return;
+  state.answered=true;
+  const team=state.teams[teamIndex];
+  team.score++;
+  $("jingleAnswer").hidden=false;
+  $("jingleAnswer").textContent=`Correct answer: ${state.jingleFiles[state.currentIndex].name.replace(/\\.[^.]+$/,"")}`;
+  $("jingleTeamChoices").querySelectorAll("button").forEach((button,index)=>{button.disabled=true;if(index===teamIndex)button.classList.add("correct");});
+  $("feedback").textContent=`${team.name} gets the point!`;
+  $("turnTeam").textContent=team.name.toUpperCase();
+  $("turnScore").textContent=`${team.score} POINTS`;
+  $("nextQuestionBtn").classList.add("show");
+  $("skipQuestionBtn").hidden=true;
+  $("progressBar").style.width=`${(state.currentIndex+1)/state.jingleFiles.length*100}%`;
+  renderScoreboard();playTone("correct");confettiBurst(55);
+}
+function nextJingleQuestion(){
+  if(!state.answered)return;
+  if(state.currentIndex>=state.jingleFiles.length-1){
+    if(state.currentAudioUrl)URL.revokeObjectURL(state.currentAudioUrl);
+    state.currentAudioUrl=null;state.roundType="quiz";state.currentCategory=null;state.jingleFiles=[];
+    showCategorySelection();return;
+  }
+  state.currentIndex++;renderJingleQuestion();
 }
 function startCategoryRound(category){
   const pool=state.categoryPool[category]||[];
@@ -290,6 +371,9 @@ function renderScoreboard(){
   });
 }
 function renderQuestion(preserveAttempts=false){
+  state.roundType="quiz";
+  $("answersGrid").hidden=false;
+  $("jinglePanel").hidden=true;
   hideToast();
   hideAnswerOverlay();
   closeStealModal();
@@ -540,6 +624,13 @@ function selectAnswer(index,button){
   );
 }
 function skipQuestion(){
+  if(state.roundType==="jingle"){
+    if(state.currentIndex>=state.jingleFiles.length-1){
+      if(state.currentAudioUrl)URL.revokeObjectURL(state.currentAudioUrl);
+      state.currentAudioUrl=null;state.roundType="quiz";state.currentCategory=null;state.jingleFiles=[];showCategorySelection();
+    }else{state.currentIndex++;renderJingleQuestion();}
+    return;
+  }
   hideToast();
   hideAnswerOverlay();
   closeStealModal();
@@ -567,6 +658,7 @@ function skipQuestion(){
 }
 
 function nextQuestion(){
+  if(state.roundType==="jingle"){nextJingleQuestion();return;}
   if(!state.answered) return;
 
   hideToast();
@@ -790,6 +882,7 @@ $("questionBankBtn").onclick=()=>{renderBank();showScreen("questionBankScreen");
 $("settingsBtn").onclick=()=>toast("Use the sound and fullscreen controls in the top-right. Questions are saved automatically in your browser.");
 $("homeBtn").onclick=goHome;
 $("beginShowBtn").onclick=beginQuiz;
+$("jingleFileInput").onchange=e=>{if(e.target.files.length)startJingleRound(e.target.files);e.target.value="";};
 $("nextQuestionBtn").onclick=nextQuestion;
 $("skipQuestionBtn").onclick=skipQuestion;
 $("quizExitBtn").onclick=goHome;
