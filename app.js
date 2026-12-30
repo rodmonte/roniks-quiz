@@ -368,7 +368,8 @@ function replayAdVideo(){const video=$("adVideo");video.currentTime=0;video.play
 function toggleAdFullscreen(){const wrap=$("adVideoFrame");if(document.fullscreenElement){document.exitFullscreen?.();}else if(wrap.requestFullscreen){wrap.requestFullscreen().catch(()=>toast("Fullscreen is not available for this video."));}else if($("adVideo").webkitEnterFullscreen){$("adVideo").webkitEnterFullscreen();}}
 function awardAdPoint(teamIndex){
   if(state.answered)return;state.answered=true;$("adVideo").pause();const team=state.teams[teamIndex];team.score++;
-  $("adAnswer").hidden=false;$("adAnswer").textContent=`Correct answer: ${state.adFiles[state.currentIndex].name.replace(/\.[^.]+$/,"")}`;
+  const adAnswerName=state.adFiles[state.currentIndex].name.replace(/\.[^.]+$/,"").replace(/\s*[-_ ]*edited\s*$/i,"").trim();
+  $("adAnswer").hidden=false;$("adAnswer").textContent=`Correct answer: ${adAnswerName}`;
   $("adTeamChoices").querySelectorAll("button").forEach((button,index)=>{button.disabled=true;if(index===teamIndex)button.classList.add("correct");});
   $("feedback").textContent=`${team.name} gets the point!`;$("turnTeam").textContent=team.name.toUpperCase();$("turnScore").textContent=`${team.score} POINTS`;
   $("nextQuestionBtn").classList.add("show");$("skipQuestionBtn").hidden=false;$("adNextRoundBtn").classList.add("show");$("adSkipRoundBtn").hidden=false;$("progressBar").style.width=`${(state.currentIndex+1)/state.adFiles.length*100}%`;
