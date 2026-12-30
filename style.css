@@ -2081,3 +2081,19 @@ main{
 #adAnswer{margin-top:2px!important}
 @media(max-width:760px){#adTeamChoices{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-height:800px){#adVideoFrame{height:min(20vh,170px)!important;min-height:110px!important;max-height:170px!important}#adVideoFrame video{max-height:170px!important}}
+
+
+/* Themed Guess the Ad controls and always-visible seek bar. */
+#adRoundNavigation{position:relative!important;display:flex!important;justify-content:center!important;gap:12px!important;padding:8px 4px!important;background:transparent!important}
+#adRoundNavigation button{width:210px!important;max-width:calc(50% - 6px)!important;min-width:0!important;flex:0 1 210px!important;height:46px!important;min-height:46px!important;border-radius:13px!important;font-size:11px!important;font-weight:800!important;letter-spacing:.08em!important}
+#adRoundNavigation #adSkipRoundBtn{background:linear-gradient(135deg,#25243b,#1a1c2a)!important;border:1px solid rgba(167,139,250,.55)!important;color:#e9ddff!important;box-shadow:0 5px 18px rgba(124,58,237,.12)!important}
+#adRoundNavigation #adNextRoundBtn{background:linear-gradient(110deg,#d946ef,#8b5cf6 55%,#38bdf8)!important;border:0!important;color:#fff!important;box-shadow:0 6px 20px rgba(168,85,247,.24)!important}
+#adRoundNavigation button:hover{transform:translateY(-1px);filter:brightness(1.12)}
+#adTeamChoices .jingle-team-btn{border:1px solid rgba(167,139,250,.32)!important;background:linear-gradient(145deg,rgba(39,35,61,.96),rgba(24,27,42,.98))!important;color:#f5f3ff!important;border-radius:12px!important;box-shadow:inset 0 1px rgba(255,255,255,.05),0 4px 12px rgba(0,0,0,.12)!important;font-weight:750!important;transition:transform .16s ease,border-color .16s ease,background .16s ease!important}
+#adTeamChoices .jingle-team-btn:hover:not(:disabled){border-color:#d946ef!important;background:linear-gradient(145deg,rgba(70,42,91,.98),rgba(31,35,58,.98))!important;transform:translateY(-1px)}
+#adTeamChoices .jingle-team-btn.correct{border-color:#34d399!important;background:linear-gradient(145deg,rgba(6,95,70,.45),rgba(24,35,48,.98))!important;color:#d1fae5!important}
+.ad-seek-row{display:flex;align-items:center;gap:10px;width:min(100%,760px);box-sizing:border-box;padding:0 4px;color:#c9c5d8;font-size:11px;font-variant-numeric:tabular-nums}
+.ad-seek-row input[type=range]{appearance:none;-webkit-appearance:none;flex:1;min-width:0;height:5px;border-radius:99px;background:linear-gradient(90deg,#d946ef,#8b5cf6,#38bdf8);cursor:pointer;accent-color:#d946ef}
+.ad-seek-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #c084fc;box-shadow:0 0 8px #a855f7}
+.ad-seek-row input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #c084fc;box-shadow:0 0 8px #a855f7}
+@media(max-width:600px){#adRoundNavigation button{flex:1 1 0!important;width:auto!important;font-size:10px!important;padding:8px 5px!important}.ad-seek-row{gap:6px}}
