@@ -271,6 +271,7 @@ function renderJingleQuestion(){
   $("questionCategory").textContent="AUDIO CHALLENGE";
   $("questionText").textContent="Listen carefully. Which brand does this jingle belong to?";
   $("answersGrid").hidden=true;
+  $("adPanel").hidden=true;
   $("jinglePanel").hidden=false;
   $("jingleAnswer").hidden=true;
   $("jingleAnswer").textContent="";
@@ -429,6 +430,7 @@ function renderQuestion(preserveAttempts=false){
   state.roundType="quiz";
   $("answersGrid").hidden=false;
   $("jinglePanel").hidden=true;
+  $("adPanel").hidden=true;
   hideToast();
   hideAnswerOverlay();
   closeStealModal();
