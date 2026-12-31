@@ -273,7 +273,9 @@ function renderJingleQuestion(){
   $("questionText").textContent="Listen carefully. Where is this from?";
   $("answersGrid").hidden=true;
   $("adPanel").hidden=true;
+  $("adPanel").style.display="none";
   $("jinglePanel").hidden=false;
+  $("jinglePanel").style.display="grid";
   $("jingleAnswer").hidden=true;
   $("jingleAnswer").textContent="";
   $("jingleSkipBtn").hidden=false;
