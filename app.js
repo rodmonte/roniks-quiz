@@ -278,6 +278,7 @@ function renderJingleQuestion(){
   $("jingleAnswer").textContent="";
   $("jingleSkipBtn").hidden=false;
   $("jingleNextBtn").hidden=true;
+  $("jingleNextBtn").classList.remove("show");
   $("jingleAudio").src=state.currentAudioUrl;
   $("jingleAudio").load();
   $("jingleAudio").pause();
@@ -311,6 +312,7 @@ function awardJinglePoint(teamIndex){
   $("skipQuestionBtn").hidden=true;
   $("jingleSkipBtn").hidden=true;
   $("jingleNextBtn").hidden=false;
+  $("jingleNextBtn").classList.add("show");
   $("progressBar").style.width=`${(state.currentIndex+1)/state.jingleFiles.length*100}%`;
   renderScoreboard();playTone("correct");confettiBurst(55);
 }
