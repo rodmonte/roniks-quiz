@@ -1021,6 +1021,7 @@ $("questionForm").onsubmit=e=>{
 };
 document.querySelectorAll("[data-home]").forEach(btn=>btn.onclick=goHome);
 
+$("endGameBtn").onclick=()=>showResults();
 setupTeamControls();
 renderTeamInputs();
 renderQuestionCounts();
