@@ -245,6 +245,7 @@ function showCategorySelection(){
 
   showScreen("categoryScreen");
 }
+function jingleDisplayName(file){return file.name.replace(/\.(mp3|wav|m4a|ogg|aac|flac)$/i,"");}
 function startJingleRound(files){
   const clips=[...files].filter(file=>file.type.startsWith("audio/") || /\\.(mp3|wav|m4a|ogg|aac|flac)$/i.test(file.name));
   if(!clips.length){toast("Choose one or more audio files to start the jingle round.");return;}
@@ -253,7 +254,7 @@ function startJingleRound(files){
   state.jingleFiles=shuffle(clips);
   state.currentIndex=0;
   state.currentCategory="Name That Jingle";
-  state.quizQuestions=state.jingleFiles.map(file=>({question:file.name.replace(/\\.[^.]+$/,""),options:[],correctAnswer:0}));
+  state.quizQuestions=state.jingleFiles.map(file=>({question:jingleDisplayName(file),options:[],correctAnswer:0}));
   state.answered=false;
   state.currentTeam=0;
   playTone("start");
@@ -269,12 +270,14 @@ function renderJingleQuestion(){
   $("questionCounter").textContent=`NAME THAT JINGLE · ROUND ${state.currentIndex+1} OF ${state.jingleFiles.length}`;
   $("progressBar").style.width=`${state.currentIndex/Math.max(1,state.jingleFiles.length)*100}%`;
   $("questionCategory").textContent="AUDIO CHALLENGE";
-  $("questionText").textContent="Listen carefully. Which brand does this jingle belong to?";
+  $("questionText").textContent="Listen carefully. Where is this from?";
   $("answersGrid").hidden=true;
   $("adPanel").hidden=true;
   $("jinglePanel").hidden=false;
   $("jingleAnswer").hidden=true;
   $("jingleAnswer").textContent="";
+  $("jingleSkipBtn").hidden=false;
+  $("jingleNextBtn").hidden=true;
   $("jingleAudio").src=state.currentAudioUrl;
   $("jingleAudio").load();
   $("jingleAudio").pause();
@@ -299,13 +302,15 @@ function awardJinglePoint(teamIndex){
   const team=state.teams[teamIndex];
   team.score++;
   $("jingleAnswer").hidden=false;
-  $("jingleAnswer").textContent=`Correct answer: ${state.jingleFiles[state.currentIndex].name.replace(/\\.[^.]+$/,"")}`;
+  $("jingleAnswer").textContent=`Correct answer: ${jingleDisplayName(state.jingleFiles[state.currentIndex])}`;
   $("jingleTeamChoices").querySelectorAll("button").forEach((button,index)=>{button.disabled=true;if(index===teamIndex)button.classList.add("correct");});
   $("feedback").textContent=`${team.name} gets the point!`;
   $("turnTeam").textContent=team.name.toUpperCase();
   $("turnScore").textContent=`${team.score} POINTS`;
   $("nextQuestionBtn").classList.add("show");
   $("skipQuestionBtn").hidden=true;
+  $("jingleSkipBtn").hidden=true;
+  $("jingleNextBtn").hidden=false;
   $("progressBar").style.width=`${(state.currentIndex+1)/state.jingleFiles.length*100}%`;
   renderScoreboard();playTone("correct");confettiBurst(55);
 }
@@ -974,6 +979,8 @@ $("jingleFileInput").onchange=e=>{if(e.target.files.length)startJingleRound(e.ta
 $("adFileInput").onchange=e=>{if(e.target.files.length)startAdRound(e.target.files);e.target.value="";};
 
 $("adSkipRoundBtn").onclick=skipQuestion;
+$("jingleSkipBtn").onclick=()=>skipQuestion();
+$("jingleNextBtn").onclick=()=>nextJingleQuestion();
 $("adNextRoundBtn").onclick=nextAdQuestion;
 $("adVideo").addEventListener("play",()=>{$("adVideoStatus").textContent="Playing";});
 $("adVideo").addEventListener("pause",()=>{if(!$("adVideo").ended)$("adVideoStatus").textContent="Paused";});
